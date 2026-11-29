@@ -10,18 +10,29 @@ interface CircularProjectOrbitProps {
 }
 
 const SLOTS_COUNT = 12;
+const AUTO_SPEED = 11;
+const DRAG_SENSITIVITY = 0.22;
+const FRICTION = 5;
 
 export function CircularProjectOrbit({
   projects,
   onSelectProject,
 }: CircularProjectOrbitProps) {
   const reducedMotion = useReducedMotion();
+
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
   const angleRef = useRef(0);
-  const pausedRef = useRef(false);
   const rafRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number | null>(null);
+
+  // Drag interaction
+  const isDraggingRef = useRef(false);
+  const velocityRef = useRef(0);
+  const lastPointerXRef = useRef(0);
+  const lastPointerTimeRef = useRef(0);
+  const suppressClickRef = useRef(false);
 
   const slots = Array.from({ length: SLOTS_COUNT }, (_, i) => ({
     index: i,
@@ -29,9 +40,10 @@ export function CircularProjectOrbit({
   }));
 
   useEffect(() => {
+    if (projects.length === 0) return;
+
     const updateCards = () => {
       const stage = stageRef.current;
-
       if (!stage) return;
 
       const stageW = stage.clientWidth || window.innerWidth;
@@ -93,8 +105,20 @@ export function CircularProjectOrbit({
 
       lastTimeRef.current = now;
 
-      if (!pausedRef.current && !reducedMotion) {
-        angleRef.current = (angleRef.current + dt * 11) % 360;
+      // Automatic rotation continues even while dragging
+      const automaticSpeed = reducedMotion ? 0 : AUTO_SPEED;
+
+      // Combine automatic speed with user drag momentum
+      angleRef.current +=
+        (automaticSpeed + velocityRef.current) * dt;
+
+      // Gradually reduce the extra speed after releasing
+      if (!isDraggingRef.current) {
+        velocityRef.current *= Math.exp(-FRICTION * dt);
+
+        if (Math.abs(velocityRef.current) < 0.1) {
+          velocityRef.current = 0;
+        }
       }
 
       updateCards();
@@ -115,22 +139,87 @@ export function CircularProjectOrbit({
         cancelAnimationFrame(rafRef.current);
       }
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, projects.length]);
 
-  if (projects.length === 0) {
-    return null;
-  }
+  const handlePointerDown = (
+    e: React.PointerEvent<HTMLDivElement>
+  ) => {
+    if (e.button !== 0) return;
+
+    isDraggingRef.current = true;
+    suppressClickRef.current = false;
+
+    lastPointerXRef.current = e.clientX;
+    lastPointerTimeRef.current = performance.now();
+
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (
+    e: React.PointerEvent<HTMLDivElement>
+  ) => {
+    if (!isDraggingRef.current) return;
+
+    const now = performance.now();
+
+    const deltaX = e.clientX - lastPointerXRef.current;
+
+    const deltaTime = Math.max(
+      (now - lastPointerTimeRef.current) / 1000,
+      0.001
+    );
+
+    if (Math.abs(deltaX) > 1) {
+      suppressClickRef.current = true;
+    }
+
+    const deltaAngle = deltaX * DRAG_SENSITIVITY;
+
+    // Directly move the ring with the pointer
+    angleRef.current += deltaAngle;
+
+    // Calculate extra rotation speed from drag velocity
+    velocityRef.current = Math.max(
+      -720,
+      Math.min(720, deltaAngle / deltaTime)
+    );
+
+    lastPointerXRef.current = e.clientX;
+    lastPointerTimeRef.current = now;
+  };
+
+  const handlePointerUp = (
+    e: React.PointerEvent<HTMLDivElement>
+  ) => {
+    isDraggingRef.current = false;
+
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  const handlePointerCancel = () => {
+    isDraggingRef.current = false;
+    velocityRef.current = 0;
+  };
+
+  if (projects.length === 0) return null;
 
   return (
     <div
       ref={stageRef}
       className="curved-wall-stage"
       aria-label="Featured projects showcase"
-      onMouseEnter={() => {
-        pausedRef.current = true;
-      }}
-      onMouseLeave={() => {
-        pausedRef.current = false;
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
+      onClickCapture={(e) => {
+        if (suppressClickRef.current) {
+          e.stopPropagation();
+          e.preventDefault();
+          suppressClickRef.current = false;
+        }
       }}
     >
       <div className="curved-wall-scene">
@@ -153,6 +242,7 @@ export function CircularProjectOrbit({
               alt={project.coverAlt}
               className="curved-wall-img"
               loading="eager"
+              draggable={false}
             />
 
             <span className="curved-wall-badge">

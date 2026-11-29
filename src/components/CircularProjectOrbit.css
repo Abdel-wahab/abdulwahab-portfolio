@@ -145,3 +145,19 @@
     font-size: 0.55rem;
   }
 }
+.curved-wall-stage {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.curved-wall-stage:active {
+  cursor: grabbing;
+}
+
+.curved-wall-img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
