@@ -1,3 +1,4 @@
+
 import { useEffect, useRef } from 'react';
 import { ProjectItem } from '../data/portfolioData';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -8,7 +9,7 @@ interface CircularProjectOrbitProps {
   onSelectProject: (slug: string, title: string) => void;
 }
 
-const SLOTS_COUNT = 12; // 3 projects repeated 4x around a 360deg cylinder
+const SLOTS_COUNT = 12;
 
 export function CircularProjectOrbit({
   projects,
@@ -30,44 +31,53 @@ export function CircularProjectOrbit({
   useEffect(() => {
     const updateCards = () => {
       const stage = stageRef.current;
+
       if (!stage) return;
 
       const stageW = stage.clientWidth || window.innerWidth;
       const isMobile = stageW < 768;
-      // Concave cylinder radius & perspective tuned to viewport width
+
       const radius = isMobile
-  ? Math.min(190, Math.max(90, stageW * 0.30))
-  : Math.min(760, stageW * 0.56);
+        ? Math.min(220, Math.max(140, stageW * 0.34))
+        : Math.min(760, stageW * 0.56);
+
       const stepDeg = 360 / SLOTS_COUNT;
 
       cardRefs.current.forEach((el, idx) => {
         if (!el) return;
 
-        // Normalize angle to [-180, 180]
-        let deg = ((angleRef.current + idx * stepDeg) % 360 + 540) % 360 - 180;
+        const deg =
+          ((angleRef.current + idx * stepDeg) % 360 + 540) % 360 - 180;
+
         const absDeg = Math.abs(deg);
 
-        // Only display the concave back-wall arc [-96deg, +96deg]
         if (absDeg > 96) {
           el.style.opacity = '0';
           el.style.pointerEvents = 'none';
-          el.style.transform = 'translate3d(-50%, -50%, -999px)';
+          el.style.transform =
+            'translate3d(-50%, -50%, -999px)';
           return;
         }
 
         const rad = (deg * Math.PI) / 180;
         const x = Math.sin(rad) * radius;
-        // Concave arc: center (deg=0) is furthest back (-radius), edges come forward
         const z = -Math.cos(rad) * radius + radius * 0.35;
         const rotateY = -deg * 0.92;
 
-        // Smooth fade at the far left/right edges
-        const edgeFade = absDeg > 74 ? Math.max(0, 1 - (absDeg - 74) / 22) : 1;
+        const edgeFade =
+          absDeg > 74
+            ? Math.max(0, 1 - (absDeg - 74) / 22)
+            : 1;
 
         el.style.opacity = edgeFade.toFixed(3);
         el.style.pointerEvents = edgeFade > 0.15 ? 'auto' : 'none';
         el.style.zIndex = String(Math.round(100 + z));
-        el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), -50%, ${z.toFixed(1)}px) rotateY(${rotateY.toFixed(2)}deg)`;
+
+        el.style.transform = `translate3d(
+          calc(-50% + ${x.toFixed(1)}px),
+          -50%,
+          ${z.toFixed(1)}px
+        ) rotateY(${rotateY.toFixed(2)}deg)`;
       });
     };
 
@@ -75,11 +85,15 @@ export function CircularProjectOrbit({
       if (lastTimeRef.current === null) {
         lastTimeRef.current = now;
       }
-      const dt = Math.min(0.05, (now - lastTimeRef.current) / 1000);
+
+      const dt = Math.min(
+        0.05,
+        (now - lastTimeRef.current) / 1000
+      );
+
       lastTimeRef.current = now;
 
       if (!pausedRef.current && !reducedMotion) {
-        // Smooth, unhurried rotation (~11 degrees/sec)
         angleRef.current = (angleRef.current + dt * 11) % 360;
       }
 
@@ -91,13 +105,21 @@ export function CircularProjectOrbit({
     rafRef.current = requestAnimationFrame(tick);
 
     const onResize = () => updateCards();
+
     window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
       window.removeEventListener('resize', onResize);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
     };
   }, [reducedMotion]);
+
+  if (projects.length === 0) {
+    return null;
+  }
 
   return (
     <div
@@ -120,7 +142,9 @@ export function CircularProjectOrbit({
             }}
             type="button"
             className="curved-wall-card"
-            onClick={() => onSelectProject(project.slug, project.title)}
+            onClick={() =>
+              onSelectProject(project.slug, project.title)
+            }
             data-cursor-label="View Project"
             aria-label={`Open ${project.title} project details`}
           >
@@ -130,8 +154,11 @@ export function CircularProjectOrbit({
               className="curved-wall-img"
               loading="eager"
             />
+
             <span className="curved-wall-badge">
-              <span className="curved-wall-num">{project.number}</span>
+              <span className="curved-wall-num">
+                {project.number}
+              </span>
               <span>{project.title}</span>
             </span>
           </button>

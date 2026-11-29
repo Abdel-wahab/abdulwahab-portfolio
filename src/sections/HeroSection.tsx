@@ -20,11 +20,16 @@ export function HeroSection({ onSelectProject }: HeroSectionProps) {
           className="hero-intro-block"
           initial={{ opacity: 0, x: -24 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+          transition={{
+            duration: 0.7,
+            delay: 0.15,
+            ease: [0.16, 1, 0.3, 1],
+          }}
         >
           <h1 className="hero-greeting">
             HI I'm <span className="hero-accent">ABDUL-WAHAB</span>
           </h1>
+
           <p className="hero-working">
             Working as <span className="hero-accent">UI/UX-designer</span>
           </p>
@@ -34,7 +39,10 @@ export function HeroSection({ onSelectProject }: HeroSectionProps) {
           className="hero-portrait-center"
           initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          transition={{
+            duration: 0.8,
+            ease: [0.16, 1, 0.3, 1],
+          }}
         >
           <CircularProjectOrbit
             projects={PROJECTS}

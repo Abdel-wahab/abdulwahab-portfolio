@@ -1,3 +1,4 @@
+
 .curved-wall-stage {
   position: absolute;
   left: 50%;
@@ -49,7 +50,11 @@
   box-shadow: 0 22px 44px rgba(10, 10, 12, 0.2);
   will-change: transform, opacity;
   backface-visibility: hidden;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+  padding: 0;
+  cursor: pointer;
 }
 
 .curved-wall-card:hover {
@@ -75,14 +80,17 @@
   border-radius: var(--radius-pill);
   background: rgba(10, 10, 12, 0.84);
   backdrop-filter: blur(8px);
-  color: #ffffff;
+  color: #fff;
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   opacity: 0;
   transform: translateY(6px);
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+  pointer-events: none;
 }
 
 .curved-wall-card:hover .curved-wall-badge {
@@ -94,38 +102,46 @@
   color: var(--red-bright);
 }
 
+/* Tablet */
 @media (max-width: 900px) {
   .curved-wall-stage {
     top: 43%;
-    width: 100%;
-    height: clamp(160px, 30vw, 230px);
+    width: 100vw;
+    height: clamp(190px, 28vw, 250px);
   }
 
   .curved-wall-scene {
-    perspective: 620px;
+    perspective: 700px;
   }
 
   .curved-wall-card {
-    width: clamp(105px, 28vw, 155px);
-    border-radius: 0.7rem;
+    width: clamp(165px, 20vw, 210px);
+    border-radius: 0.8rem;
   }
 }
 
+/* Mobile */
 @media (max-width: 480px) {
   .curved-wall-stage {
     top: 43%;
-    height: 150px;
+    width: 100vw;
+    height: 185px;
+  }
+
+  .curved-wall-scene {
+    perspective: 600px;
   }
 
   .curved-wall-card {
-    width: 115px;
-    border-radius: 0.6rem;
+    width: clamp(150px, 42vw, 180px);
+    border-radius: 0.7rem;
   }
 
   .curved-wall-badge {
-    font-size: 0.55rem;
     left: 0.4rem;
     bottom: 0.4rem;
+    gap: 0.25rem;
     padding: 0.2rem 0.4rem;
+    font-size: 0.55rem;
   }
 }

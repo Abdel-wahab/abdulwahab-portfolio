@@ -1,3 +1,4 @@
+
 .portrait-stage {
   position: relative;
   width: 100%;
@@ -60,7 +61,9 @@
   color: var(--text-primary);
   white-space: nowrap;
   pointer-events: none;
-  transition: opacity 0.28s ease, transform 0.28s ease;
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s ease;
 }
 
 .portrait-hint.is-hidden {
@@ -87,6 +90,7 @@
     opacity: 0.45;
     transform: scale(0.9);
   }
+
   50% {
     opacity: 1;
     transform: scale(1.25);
@@ -103,10 +107,26 @@
   }
 }
 
-
-@media (max-width: 768px) {
+/* Tablet */
+@media (max-width: 900px) {
   .portrait-stage {
-    max-width: min(300px, 75vw);
+    max-width: min(360px, 88vw);
+  }
+
+  .portrait-hint {
+    bottom: 0.85rem;
+    font-size: 0.62rem;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .portrait-stage {
+    max-width: min(310px, 84vw);
+  }
+
+  .portrait-aura {
+    filter: blur(25px);
   }
 
   .portrait-hint {
@@ -115,14 +135,3 @@
     padding: 0.35rem 0.65rem;
   }
 }
-
-@media (max-width: 480px) {
-  .portrait-stage {
-    max-width: min(270px, 72vw);
-  }
-
-  .portrait-aura {
-    filter: blur(25px);
-  }
-}
-
