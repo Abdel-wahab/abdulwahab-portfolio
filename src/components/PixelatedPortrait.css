@@ -103,8 +103,26 @@
   }
 }
 
+
 @media (max-width: 768px) {
   .portrait-stage {
-    max-width: 300px;
+    max-width: min(300px, 75vw);
+  }
+
+  .portrait-hint {
+    bottom: 0.7rem;
+    font-size: 0.58rem;
+    padding: 0.35rem 0.65rem;
   }
 }
+
+@media (max-width: 480px) {
+  .portrait-stage {
+    max-width: min(270px, 72vw);
+  }
+
+  .portrait-aura {
+    filter: blur(25px);
+  }
+}
+

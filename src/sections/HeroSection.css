@@ -81,6 +81,7 @@
   color: var(--red-primary);
 }
 
+
 @media (max-width: 1024px) {
   .hero-portrait-center {
     max-width: 370px;
@@ -95,7 +96,8 @@
 
 @media (max-width: 900px) {
   .hero-section {
-    padding-top: 2.5rem;
+    min-height: 100svh;
+    padding-top: 5rem;
     align-items: flex-end;
   }
 
@@ -103,22 +105,60 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    min-height: calc(100vh - 2.5rem);
-    gap: 1rem;
-    padding-right: 2.5rem;
+    min-height: calc(100svh - 5rem);
+    gap: 0.5rem;
+    padding: 0 1rem;
+    width: 100%;
   }
 
   .hero-intro-block {
     position: relative;
     left: auto;
     bottom: auto;
+    order: 2;
     text-align: center;
-    padding-top: 0.75rem;
-    padding-inline: 0.5rem;
+    padding: 0 0.5rem 1.5rem;
+    width: 100%;
     max-width: 100%;
   }
 
+  .hero-greeting {
+    font-size: clamp(1.5rem, 5.5vw, 2.5rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-working {
+    font-size: clamp(0.95rem, 3.5vw, 1.25rem);
+  }
+
   .hero-portrait-center {
-    max-width: 280px;
+    order: 1;
+    width: min(75vw, 320px);
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-section {
+    padding-top: 4.5rem;
+  }
+
+  .hero-stage {
+    min-height: calc(100svh - 4.5rem);
+    padding-inline: 0.75rem;
+  }
+
+  .hero-greeting {
+    font-size: clamp(1.35rem, 6vw, 1.8rem);
+    letter-spacing: -0.035em;
+  }
+
+  .hero-working {
+    font-size: 0.95rem;
+  }
+
+  .hero-portrait-center {
+    width: min(78vw, 280px);
   }
 }

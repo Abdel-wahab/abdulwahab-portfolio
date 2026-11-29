@@ -35,7 +35,9 @@ export function CircularProjectOrbit({
       const stageW = stage.clientWidth || window.innerWidth;
       const isMobile = stageW < 768;
       // Concave cylinder radius & perspective tuned to viewport width
-      const radius = isMobile ? Math.max(280, stageW * 0.72) : Math.min(760, stageW * 0.56);
+      const radius = isMobile
+  ? Math.min(190, Math.max(90, stageW * 0.30))
+  : Math.min(760, stageW * 0.56);
       const stepDeg = 360 / SLOTS_COUNT;
 
       cardRefs.current.forEach((el, idx) => {
