@@ -1,0 +1,117 @@
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  align-items: start;
+}
+
+.about-headline {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  margin-bottom: var(--space-8);
+}
+
+.about-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.about-pillar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.about-pillar-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--red-bright);
+}
+
+.about-pillar-value {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.about-story-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.about-paragraph {
+  color: var(--text-secondary);
+  font-size: var(--text-lg);
+  line-height: 1.75;
+}
+
+.about-paragraph.is-lead {
+  color: var(--text-primary);
+  font-size: clamp(1.125rem, 1.6vw, 1.3rem);
+  line-height: 1.68;
+}
+
+.about-bridge-card {
+  margin-top: var(--space-4);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(225, 29, 46, 0.08), var(--bg-surface));
+  border: 1px solid var(--border-red);
+  box-shadow: var(--shadow-card);
+}
+
+.about-bridge-half p {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.about-bridge-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--red-bright);
+  margin-bottom: 0.4rem;
+}
+
+.about-bridge-divider {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--red-primary);
+}
+
+@media (max-width: 900px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-pillars {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .about-bridge-card {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .about-bridge-divider {
+    display: none;
+  }
+}

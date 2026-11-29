@@ -1,0 +1,133 @@
+.atmo-bg {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-bg);
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--atmo-bg-gradient);
+  transition: background 0.45s ease;
+}
+
+/* Subtle editorial dot grid for crisp architectural depth */
+.atmo-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--atmo-dot-color) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.75) 10%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.75) 10%, transparent 78%);
+}
+
+.atmo-cloud {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  will-change: transform, opacity;
+}
+
+.atmo-cloud--1 {
+  width: min(54vw, 680px);
+  height: min(54vw, 680px);
+  top: -16%;
+  left: -8%;
+  background: radial-gradient(
+    circle,
+    rgba(225, 29, 46, 0.14) 0%,
+    rgba(255, 110, 125, 0.08) 50%,
+    transparent 74%
+  );
+  animation: cloudDriftOne 34s ease-in-out infinite alternate;
+}
+
+.atmo-cloud--2 {
+  width: min(48vw, 620px);
+  height: min(48vw, 620px);
+  top: 28%;
+  right: -10%;
+  background: radial-gradient(
+    circle,
+    rgba(225, 29, 46, 0.11) 0%,
+    rgba(255, 130, 140, 0.07) 52%,
+    transparent 75%
+  );
+  animation: cloudDriftTwo 42s ease-in-out infinite alternate;
+}
+
+.atmo-cloud--3 {
+  width: min(56vw, 760px);
+  height: min(44vw, 560px);
+  bottom: -16%;
+  left: 20%;
+  background: radial-gradient(
+    circle,
+    rgba(225, 29, 46, 0.1) 0%,
+    rgba(255, 190, 196, 0.12) 55%,
+    transparent 78%
+  );
+  animation: cloudDriftThree 38s ease-in-out infinite alternate;
+}
+
+.atmo-vignette {
+  position: absolute;
+  inset: 0;
+  background: var(--atmo-vignette);
+}
+
+.atmo-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.02;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes cloudDriftOne {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(7vw, 6vh, 0) scale(1.08);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(-3vw, 12vh, 0) scale(0.95);
+    opacity: 0.7;
+  }
+}
+
+@keyframes cloudDriftTwo {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(-8vw, -5vh, 0) scale(1.1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-4vw, 8vh, 0) scale(0.92);
+    opacity: 0.65;
+  }
+}
+
+@keyframes cloudDriftThree {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.68;
+  }
+  50% {
+    transform: translate3d(6vw, -7vh, 0) scale(1.06);
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate3d(-6vw, -2vh, 0) scale(0.96);
+    opacity: 0.62;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atmo-cloud {
+    animation: none !important;
+  }
+}

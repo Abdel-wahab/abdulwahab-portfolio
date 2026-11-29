@@ -1,0 +1,33 @@
+.page-transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-transition);
+  background: radial-gradient(circle at center, var(--red-bright) 0%, var(--red-primary) 55%, var(--red-deep) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+}
+
+.page-transition-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-on-red);
+}
+
+.page-transition-mark {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.page-transition-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}

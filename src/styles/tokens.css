@@ -1,0 +1,133 @@
+/* ==========================================================================
+   Design System Tokens — Abdul-wahab Ashour Portfolio (Light + Dark Modes)
+   ========================================================================== */
+
+:root {
+  /* Light Editorial Surfaces (Default) */
+  --bg-void: #ffffff;
+  --bg-surface: #fafafa;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f3f4f6;
+  --bg-glass: rgba(255, 255, 255, 0.78);
+  --bg-glass-strong: rgba(255, 255, 255, 0.94);
+
+  /* Atmospheric & Nav Tokens */
+  --atmo-bg-gradient: radial-gradient(circle at 50% 0%, #fff5f6 0%, #ffffff 55%, #fafafa 100%);
+  --atmo-dot-color: rgba(10, 10, 12, 0.065);
+  --atmo-vignette: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(244, 240, 242, 0.5) 100%);
+  --nav-bg: rgba(255, 255, 255, 0.78);
+  --nav-bg-scrolled: rgba(255, 255, 255, 0.94);
+  --nav-border: rgba(10, 10, 12, 0.14);
+  --portrait-hint-bg: rgba(255, 255, 255, 0.92);
+  --input-bg: #ffffff;
+
+  /* Red Accent Spectrum */
+  --red-primary: #e11d2e;
+  --red-bright: #ff2438;
+  --red-crimson: #b91c28;
+  --red-deep: #7f0d18;
+  --red-darkest: #2a0408;
+  --red-tint: rgba(225, 29, 46, 0.08);
+  --red-tint-strong: rgba(225, 29, 46, 0.16);
+
+  /* Ink & Borders */
+  --text-primary: #0a0a0c;
+  --text-secondary: #4a4a55;
+  --text-muted: #7a7a88;
+  --text-on-red: #ffffff;
+  --border-subtle: rgba(10, 10, 12, 0.08);
+  --border-medium: rgba(10, 10, 12, 0.16);
+  --border-red: rgba(225, 29, 46, 0.35);
+
+  /* Typography */
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: clamp(1.5rem, 2.5vw, 2rem);
+  --text-3xl: clamp(2rem, 3.8vw, 3rem);
+  --text-4xl: clamp(2.5rem, 5.2vw, 4.25rem);
+  --text-hero: clamp(2.75rem, 6.4vw, 5.5rem);
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --space-section: clamp(5rem, 10vw, 8.5rem);
+
+  /* Container */
+  --container-max: 1280px;
+  --container-px: clamp(1.25rem, 4vw, 3rem);
+
+  /* Border Radius */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-pill: 9999px;
+
+  /* Shadows & Glows */
+  --shadow-card: 0 18px 45px rgba(10, 10, 12, 0.08);
+  --shadow-card-hover: 0 24px 55px rgba(225, 29, 46, 0.14);
+  --glow-red-sm: 0 6px 22px rgba(225, 29, 46, 0.24);
+  --glow-red-md: 0 10px 36px rgba(225, 29, 46, 0.3);
+  --glow-red-lg: 0 0 80px rgba(225, 29, 46, 0.18);
+
+  /* Motion Timing & Easing */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 600ms;
+
+  /* Z-Index Layers */
+  --z-bg: 0;
+  --z-content: 10;
+  --z-nav: 50;
+  --z-transition: 80;
+  --z-cursor: 100;
+}
+
+/* ==========================================================================
+   Dark Mode Overrides (Activated via Hero Pull-Cord Switch)
+   ========================================================================== */
+:root[data-theme='dark'] {
+  --bg-void: #050506;
+  --bg-surface: #0b0b0e;
+  --bg-elevated: #121217;
+  --bg-subtle: #18181f;
+  --bg-glass: rgba(11, 11, 14, 0.72);
+  --bg-glass-strong: rgba(11, 11, 14, 0.9);
+
+  --atmo-bg-gradient: radial-gradient(circle at 50% 0%, #160407 0%, #050506 62%);
+  --atmo-dot-color: rgba(255, 255, 255, 0.045);
+  --atmo-vignette: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(5, 5, 6, 0.72) 100%);
+  --nav-bg: rgba(11, 11, 14, 0.65);
+  --nav-bg-scrolled: rgba(11, 11, 14, 0.88);
+  --nav-border: rgba(255, 255, 255, 0.12);
+  --portrait-hint-bg: rgba(11, 11, 14, 0.86);
+  --input-bg: rgba(5, 5, 6, 0.78);
+
+  --red-tint: rgba(225, 29, 46, 0.14);
+  --red-tint-strong: rgba(225, 29, 46, 0.24);
+
+  --text-primary: #ffffff;
+  --text-secondary: #b4b4be;
+  --text-muted: #757582;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-medium: rgba(255, 255, 255, 0.15);
+
+  --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.55);
+}

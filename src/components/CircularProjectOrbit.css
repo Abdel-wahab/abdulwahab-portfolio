@@ -1,0 +1,108 @@
+.curved-wall-stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 43%;
+  transform: translateY(-50%);
+  height: clamp(220px, 32vw, 340px);
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 1) 5%,
+    rgba(0, 0, 0, 1) 95%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 1) 5%,
+    rgba(0, 0, 0, 1) 95%,
+    transparent 100%
+  );
+}
+
+.curved-wall-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+}
+
+.curved-wall-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(200px, 21vw, 300px);
+  aspect-ratio: 16 / 11;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 2px solid rgba(185, 28, 40, 0.85);
+  background: #0b0b0e;
+  box-shadow: 0 22px 44px rgba(10, 10, 12, 0.2);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.curved-wall-card:hover {
+  border-color: var(--red-bright);
+  box-shadow: 0 24px 50px rgba(225, 29, 46, 0.34);
+}
+
+.curved-wall-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.curved-wall-badge {
+  position: absolute;
+  left: 0.7rem;
+  bottom: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 10, 12, 0.84);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.curved-wall-card:hover .curved-wall-badge {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.curved-wall-num {
+  color: var(--red-bright);
+}
+
+@media (max-width: 768px) {
+  .curved-wall-stage {
+    top: 38%;
+    height: 210px;
+  }
+
+  .curved-wall-scene {
+    perspective: 620px;
+  }
+
+  .curved-wall-card {
+    width: 165px;
+    border-radius: 0.8rem;
+  }
+}
