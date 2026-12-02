@@ -51,7 +51,6 @@ export function HeroSection({ onSelectProject }: HeroSectionProps) {
 
           <PixelatedPortrait
             src={DESIGNER_INFO.portrait}
-            bwSrc={DESIGNER_INFO.portraitBw}
             alt="Interactive portrait of Abdul-wahab Ashour"
           />
         </motion.div>

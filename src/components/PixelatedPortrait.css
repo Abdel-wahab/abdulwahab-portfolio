@@ -9,6 +9,7 @@
   align-items: flex-end;
   justify-content: center;
   z-index: 3;
+  overflow: visible;
 }
 
 .portrait-aura {
@@ -17,8 +18,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(225, 29, 46, 0.18) 0%,
-    rgba(255, 160, 170, 0.14) 50%,
+    rgba(128, 0, 32, 0.22) 0%,
+    rgba(128, 0, 32, 0.12) 50%,
     transparent 74%
   );
   filter: blur(42px);
@@ -26,85 +27,27 @@
   pointer-events: none;
 }
 
-.portrait-canvas {
+.portrait-source-image {
   width: 100%;
   height: 100%;
   display: block;
-  touch-action: none;
+  object-fit: contain;
+  object-position: bottom center;
   opacity: 0;
-  transition: opacity 0.5s ease;
+  transition: none;
   filter: drop-shadow(0 20px 38px rgba(10, 10, 12, 0.22));
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.portrait-canvas.is-loaded {
-  opacity: 1;
-}
-
-.portrait-hint {
+.portrait-particles-canvas {
   position: absolute;
-  bottom: 1.15rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.42rem 0.9rem;
-  border-radius: var(--radius-pill);
-  background: var(--portrait-hint-bg);
-  border: 1px solid var(--border-red);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 24px rgba(10, 10, 12, 0.12);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-primary);
-  white-space: nowrap;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
   pointer-events: none;
-  transition:
-    opacity 0.28s ease,
-    transform 0.28s ease;
-}
-
-.portrait-hint.is-hidden {
-  opacity: 0;
-  transform: translateX(-50%) translateY(6px);
-}
-
-.portrait-hint-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--red-bright);
-  box-shadow: 0 0 10px var(--red-bright);
-  animation: hintPulse 2s ease-in-out infinite;
-}
-
-.portrait-hint-mobile {
-  display: none;
-}
-
-@keyframes hintPulse {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(0.9);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1.25);
-  }
-}
-
-@media (hover: none), (pointer: coarse) {
-  .portrait-hint-desktop {
-    display: none;
-  }
-
-  .portrait-hint-mobile {
-    display: inline;
-  }
 }
 
 /* Tablet */
@@ -113,9 +56,8 @@
     max-width: min(360px, 88vw);
   }
 
-  .portrait-hint {
-    bottom: 0.85rem;
-    font-size: 0.62rem;
+  .portrait-aura {
+    filter: blur(32px);
   }
 }
 
@@ -127,11 +69,5 @@
 
   .portrait-aura {
     filter: blur(25px);
-  }
-
-  .portrait-hint {
-    bottom: 0.7rem;
-    font-size: 0.58rem;
-    padding: 0.35rem 0.65rem;
   }
 }

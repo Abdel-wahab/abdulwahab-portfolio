@@ -1,247 +1,316 @@
+
 import { useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import { createPortal } from 'react-dom';
+import { useReducedMotion } from 'framer-motion';
 import './PixelatedPortrait.css';
 
 interface PixelatedPortraitProps {
   src: string;
-  bwSrc: string;
   alt: string;
 }
 
-export function PixelatedPortrait({ src, bwSrc, alt }: PixelatedPortraitProps) {
-  const reducedMotion = useReducedMotion();
+interface Particle {
+  x: number;
+  y: number;
+  r: number;
+  g: number;
+  b: number;
+  alpha: number;
+  size: number;
+  scatterX: number;
+  scatterY: number;
+  phase: number;
+  speed: number;
+  curve: number;
+  drift: number;
+  rotation: number;
+}
+
+const SAMPLE_STEP = 7;
+const BURGUNDY = { r: 128, g: 0, b: 32 };
+const INTRO_DURATION = 1400;
+
+const clamp = (value: number, min = 0, max = 1) =>
+  Math.min(max, Math.max(min, value));
+
+const smoothstep = (value: number) => {
+  const t = clamp(value);
+  return t * t * (3 - 2 * t);
+};
+
+const easeOutCubic = (value: number) => 1 - Math.pow(1 - clamp(value), 3);
+
+export function PixelatedPortrait({ src, alt }: PixelatedPortraitProps) {
+  const imageRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [isInteracting, setIsInteracting] = useState(false);
-
-  // Offscreen canvases for 1:1 pixel-aligned B&W base and full-color reveal
-  const colorCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const bwCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const revealMaskCanvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  // Smooth animation state
-  const pointerTarget = useRef({ x: 0, y: 0, active: false });
-  const pointerCurrent = useRef({ x: 0, y: 0, radius: 0 });
-  const touchReleaseTimeout = useRef<number | null>(null);
-  const rafRef = useRef<number | null>(null);
+  const particlesRef = useRef<Particle[]>([]);
+  const [particleHost, setParticleHost] = useState<HTMLElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    let cancelled = false;
-
-    const loadImage = (url: string) =>
-      new Promise<HTMLImageElement>((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = url;
-      });
-
-    Promise.all([loadImage(src), loadImage(bwSrc)])
-      .then(([colorImg, bwImg]) => {
-        if (cancelled) return;
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-
-        const aspect = colorImg.naturalHeight / colorImg.naturalWidth;
-        const logicalW = 460;
-        const logicalH = Math.round(logicalW * aspect);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        canvas.width = logicalW * dpr;
-        canvas.height = logicalH * dpr;
-
-        // 1. Full-color crisp offscreen canvas
-        const colorCanvas = document.createElement('canvas');
-        colorCanvas.width = canvas.width;
-        colorCanvas.height = canvas.height;
-        const colorCtx = colorCanvas.getContext('2d');
-        if (colorCtx) {
-          colorCtx.drawImage(colorImg, 0, 0, colorCanvas.width, colorCanvas.height);
-        }
-        colorCanvasRef.current = colorCanvas;
-
-        // 2. Crisp Black & White offscreen canvas (exact same dimensions)
-        const bwCanvas = document.createElement('canvas');
-        bwCanvas.width = canvas.width;
-        bwCanvas.height = canvas.height;
-        const bwCtx = bwCanvas.getContext('2d');
-        if (bwCtx) {
-          bwCtx.drawImage(bwImg, 0, 0, bwCanvas.width, bwCanvas.height);
-        }
-        bwCanvasRef.current = bwCanvas;
-
-        // 3. Scratch canvas for feathered circular reveal
-        const revealCanvas = document.createElement('canvas');
-        revealCanvas.width = canvas.width;
-        revealCanvas.height = canvas.height;
-        revealMaskCanvasRef.current = revealCanvas;
-
-        pointerCurrent.current = {
-          x: canvas.width * 0.5,
-          y: canvas.height * 0.36,
-          radius: 0,
-        };
-        pointerTarget.current = {
-          x: canvas.width * 0.5,
-          y: canvas.height * 0.36,
-          active: false,
-        };
-
-        setIsLoaded(true);
-      })
-      .catch(() => {
-        // Ignore load errors on unmount
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [src, bwSrc]);
+    setParticleHost(document.getElementById('hero'));
+  }, []);
 
   useEffect(() => {
-    if (!isLoaded) return;
+    const image = imageRef.current;
+    const canvas = canvasRef.current;
+    const hero = document.getElementById('hero');
 
-    const renderFrame = () => {
-      const canvas = canvasRef.current;
-      const colorCanvas = colorCanvasRef.current;
-      const bwCanvas = bwCanvasRef.current;
-      const revealCanvas = revealMaskCanvasRef.current;
+    if (!image || !canvas || !hero) return;
 
-      if (!canvas || !colorCanvas || !bwCanvas || !revealCanvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-      const ctx = canvas.getContext('2d');
-      const revealCtx = revealCanvas.getContext('2d');
-      if (!ctx || !revealCtx) return;
+    let animationFrame = 0;
+    let startTime = 0;
+    let disposed = false;
+    let particles = particlesRef.current;
 
-      const dpr = canvas.width / 460;
-      const maxRadius = 115 * dpr;
-      const targetRadius = pointerTarget.current.active ? maxRadius : 0;
+    const prepareParticles = () => {
+      if (!image.complete || !image.naturalWidth) return;
 
-      const lerpPos = reducedMotion ? 1 : 0.22;
-      const lerpRad = reducedMotion ? 1 : pointerTarget.current.active ? 0.16 : 0.11;
+      const sampleCanvas = document.createElement('canvas');
+      const sampleCtx = sampleCanvas.getContext('2d');
+      if (!sampleCtx) return;
 
-      pointerCurrent.current.x += (pointerTarget.current.x - pointerCurrent.current.x) * lerpPos;
-      pointerCurrent.current.y += (pointerTarget.current.y - pointerCurrent.current.y) * lerpPos;
-      pointerCurrent.current.radius += (targetRadius - pointerCurrent.current.radius) * lerpRad;
+      const sampleWidth = 460;
+      const sampleHeight = Math.round(
+        sampleWidth * (image.naturalHeight / image.naturalWidth)
+      );
 
-      // Draw crisp B&W base
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(bwCanvas, 0, 0);
+      sampleCanvas.width = sampleWidth;
+      sampleCanvas.height = sampleHeight;
 
-      // Draw feathered full-color reveal around cursor/touch
-      const r = pointerCurrent.current.radius;
-      if (r > 1.5) {
-        const cx = pointerCurrent.current.x;
-        const cy = pointerCurrent.current.y;
+      sampleCtx.drawImage(image, 0, 0, sampleWidth, sampleHeight);
 
-        revealCtx.clearRect(0, 0, revealCanvas.width, revealCanvas.height);
-        revealCtx.globalCompositeOperation = 'source-over';
-        revealCtx.drawImage(colorCanvas, 0, 0);
+      const pixels = sampleCtx.getImageData(
+        0,
+        0,
+        sampleWidth,
+        sampleHeight
+      ).data;
 
-        revealCtx.globalCompositeOperation = 'destination-in';
-        const grad = revealCtx.createRadialGradient(cx, cy, r * 0.22, cx, cy, r);
-        grad.addColorStop(0, 'rgba(0, 0, 0, 1)');
-        grad.addColorStop(0.62, 'rgba(0, 0, 0, 0.92)');
-        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        revealCtx.fillStyle = grad;
-        revealCtx.fillRect(0, 0, revealCanvas.width, revealCanvas.height);
+      const nextParticles: Particle[] = [];
 
-        ctx.drawImage(revealCanvas, 0, 0);
+      for (let y = 0; y < sampleHeight; y += SAMPLE_STEP) {
+        for (let x = 0; x < sampleWidth; x += SAMPLE_STEP) {
+          const index = (y * sampleWidth + x) * 4;
+          const alpha = pixels[index + 3] / 255;
+
+          if (alpha < 0.12) continue;
+
+          nextParticles.push({
+            x,
+            y,
+            r: pixels[index],
+            g: pixels[index + 1],
+            b: pixels[index + 2],
+            alpha,
+            size: 1.5 + Math.random() * 1.5,
+            scatterX: Math.random(),
+            scatterY: Math.random(),
+            phase: Math.random(),
+            speed: 0.75 + Math.random() * 0.5,
+            curve: (Math.random() - 0.5) * 100,
+            drift: 8 + Math.random() * 24,
+            rotation: Math.random() * Math.PI * 2,
+          });
+        }
       }
 
-      rafRef.current = requestAnimationFrame(renderFrame);
+      particles = nextParticles;
+      particlesRef.current = nextParticles;
     };
 
-    rafRef.current = requestAnimationFrame(renderFrame);
+    const resizeCanvas = () => {
+      const rect = hero.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const draw = (time: number) => {
+      if (disposed) return;
+
+      const heroRect = hero.getBoundingClientRect();
+      const imageRect = image.getBoundingClientRect();
+
+      const width = hero.clientWidth;
+      const height = hero.clientHeight;
+
+      ctx.clearRect(0, 0, width, height);
+
+      if (!startTime) startTime = time;
+
+      const introProgress = smoothstep(
+        (time - startTime) / INTRO_DURATION
+      );
+
+      const scrollProgress = clamp(
+        (window.innerHeight - heroRect.bottom) /
+          Math.max(heroRect.height * 0.72, 1)
+      );
+
+      const progress = introProgress * (1 - scrollProgress);
+
+      image.style.opacity = String(progress);
+		if (progress >= 0.999 && scrollProgress <= 0.001) {
+  ctx.clearRect(0, 0, width, height);
+  canvas.style.opacity = '0';
+  animationFrame = requestAnimationFrame(draw);
+  return;
+}
+
+canvas.style.opacity = '1';
+
+      const imageAspect = image.naturalWidth / image.naturalHeight;
+      const boxAspect = imageRect.width / imageRect.height;
+
+      let renderedWidth = imageRect.width;
+      let renderedHeight = imageRect.height;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      if (imageAspect > boxAspect) {
+        renderedHeight = renderedWidth / imageAspect;
+        offsetY = (imageRect.height - renderedHeight) / 2;
+      } else {
+        renderedWidth = renderedHeight * imageAspect;
+        offsetX = (imageRect.width - renderedWidth) / 2;
+      }
+
+      const targetLeft = imageRect.left - heroRect.left + offsetX;
+      const targetTop = imageRect.top - heroRect.top + offsetY;
+
+      for (const particle of particles) {
+	     const delay = particle.phase * 0.08;
+        const localProgress = clamp(
+          (progress - delay) / (1 - delay)
+        );
+
+        const eased = easeOutCubic(localProgress);
+        const remaining = 1 - eased;
+
+        const targetX =
+          targetLeft + (particle.x / 460) * renderedWidth;
+
+        const targetY =
+          targetTop +
+          (particle.y /
+            (460 * (image.naturalHeight / image.naturalWidth))) *
+            renderedHeight;
+
+        const timeSeconds = time * 0.001 * particle.speed;
+
+        const scatterX = particle.scatterX * width;
+        const scatterY = particle.scatterY * height;
+
+        const driftX =
+          Math.sin(timeSeconds + particle.rotation) *
+          particle.drift *
+          remaining;
+
+        const driftY =
+          Math.cos(timeSeconds * 0.8 + particle.rotation) *
+          particle.drift *
+          remaining;
+
+        const curveOffset =
+          Math.sin(eased * Math.PI) * particle.curve * remaining;
+
+        const x =
+          scatterX +
+          (targetX - scatterX) * eased +
+          driftX;
+
+        const y =
+          scatterY +
+          (targetY - scatterY) * eased +
+          curveOffset +
+          driftY;
+
+        const red =
+          BURGUNDY.r + (particle.r - BURGUNDY.r) * eased;
+        const green =
+          BURGUNDY.g + (particle.g - BURGUNDY.g) * eased;
+        const blue =
+          BURGUNDY.b + (particle.b - BURGUNDY.b) * eased;
+
+        const size = particle.size * (0.7 + eased * 0.3);
+
+        const alpha =
+          particle.alpha *
+          (0.35 + eased * 0.65) *
+          (1 - eased * 0.92);
+
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      animationFrame = requestAnimationFrame(draw);
+    };
+
+    const start = () => {
+      if (prefersReducedMotion) {
+        image.style.opacity = '1';
+        return;
+      }
+
+      prepareParticles();
+      resizeCanvas();
+
+      animationFrame = requestAnimationFrame(draw);
+    };
+
+    if (image.complete && image.naturalWidth) {
+      start();
+    } else {
+      image.addEventListener('load', start, { once: true });
+    }
+
+    const resizeObserver = new ResizeObserver(resizeCanvas);
+    resizeObserver.observe(hero);
+
+    window.addEventListener('resize', resizeCanvas);
+
     return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      disposed = true;
+      cancelAnimationFrame(animationFrame);
+      image.removeEventListener('load', start);
+      window.removeEventListener('resize', resizeCanvas);
+      resizeObserver.disconnect();
     };
-  }, [isLoaded, reducedMotion]);
-
-  const updatePointerFromClient = (clientX: number, clientY: number) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-
-    pointerTarget.current.x = (clientX - rect.left) * scaleX;
-    pointerTarget.current.y = (clientY - rect.top) * scaleY;
-    pointerTarget.current.active = true;
-  };
-
-  const handlePointerEnter = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (e.pointerType === 'mouse') {
-      setIsInteracting(true);
-      updatePointerFromClient(e.clientX, e.clientY);
-    }
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (e.pointerType === 'mouse' || e.buttons > 0) {
-      setIsInteracting(true);
-      updatePointerFromClient(e.clientX, e.clientY);
-    }
-  };
-
-  const handlePointerLeave = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (e.pointerType === 'mouse') {
-      setIsInteracting(false);
-      pointerTarget.current.active = false;
-    }
-  };
-
-  const handleTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
-    if (touchReleaseTimeout.current) {
-      window.clearTimeout(touchReleaseTimeout.current);
-    }
-    const touch = e.touches[0];
-    if (touch) {
-      setIsInteracting(true);
-      updatePointerFromClient(touch.clientX, touch.clientY);
-    }
-  };
-
-  const handleTouchMove = (e: React.TouchEvent<HTMLCanvasElement>) => {
-    const touch = e.touches[0];
-    if (touch) {
-      updatePointerFromClient(touch.clientX, touch.clientY);
-    }
-  };
-
-  const handleTouchEnd = () => {
-    touchReleaseTimeout.current = window.setTimeout(() => {
-      setIsInteracting(false);
-      pointerTarget.current.active = false;
-    }, 650);
-  };
+}, [src, prefersReducedMotion, particleHost]);
 
   return (
-    <div ref={containerRef} className="portrait-stage">
-      <div className="portrait-aura" aria-hidden="true" />
+    <>
+      <div className="portrait-stage">
+        <div className="portrait-aura" aria-hidden="true" />
 
-      <canvas
-        ref={canvasRef}
-        className={`portrait-canvas ${isLoaded ? 'is-loaded' : ''}`}
-        role="img"
-        aria-label={alt}
-        onPointerEnter={handlePointerEnter}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-      />
-
-      <div className={`portrait-hint ${isInteracting ? 'is-hidden' : ''}`} aria-hidden="true">
-        <span className="portrait-hint-dot" />
-        <span className="portrait-hint-desktop">Hover to reveal color</span>
-        <span className="portrait-hint-mobile">Tap &amp; drag for color</span>
+        <img
+          ref={imageRef}
+          className="portrait-source-image"
+          src={src}
+          alt={alt}
+          draggable={false}
+        />
       </div>
-    </div>
+
+      {particleHost &&
+        !prefersReducedMotion &&
+        createPortal(
+          <canvas
+            ref={canvasRef}
+            className="portrait-particles-canvas"
+            aria-hidden="true"
+          />,
+          particleHost
+        )}
+    </>
   );
 }

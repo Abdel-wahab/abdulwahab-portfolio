@@ -1,5 +1,6 @@
 
 .hero-section {
+   isolation: isolate;
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
@@ -171,4 +172,28 @@
   .hero-working {
     font-size: 0.98rem;
   }
+}
+
+
+/* Hero particle / project / portrait stacking */
+.hero-stage {
+  position: relative;
+  z-index: 4;
+}
+
+.hero-portrait-center {
+  position: relative;
+  z-index: 5;
+}
+
+.hero-intro-block {
+  z-index: 6;
+}
+
+.hero-portrait-center > .curved-wall-stage {
+  z-index: 4;
+}
+
+.hero-portrait-center > .portrait-stage {
+  z-index: 5;
 }
